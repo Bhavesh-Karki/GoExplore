@@ -1,42 +1,71 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import { apiRequest } from './services/api';
 import './Profile.css';
 
-function Profile(){
-    return (
-        <div className="profile-page">
-            <div className="profile-card">
-                <div className="profile-picture">
-                    <img 
-                        src="https://imgs.search.brave.com/zbleVWffyy4PQ4KGG73ZGjuphdmY3BapVAC2r-i3ip8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9saWZl/b2Z5b3V0dWJlci5j/b20vd3AtY29udGVu/dC91cGxvYWRzLzIw/MjMvMDMvTW9ua2V5/LU1hZ2ljLVlvdVR1/YmUtMTAyNHg1NzYu/anBn" 
-                        alt="Profile" 
-                        className="profile-img"
-                    />
-                </div>
-                
-                <h1 className="profile-name">Monkey Magic</h1>
-                
-                <p className="welcome-message">
-                I explore the world on a budget, uncover hidden gems, and show you how to travel smart, save big, and live richly—without being rich. 
-                New adventures every week!
-                </p>
-                
-                <div className="stats-container">
-                    <div className="stat-box">
-                        <div className="stat-number">12</div>
-                        <div className="stat-label">Trips Completed</div>
-                    </div>
-                    <div className="stat-box">
-                        <div className="stat-number">8</div>
-                        <div className="stat-label">Countries Visited</div>
-                    </div>
-                    <div className="stat-box">
-                        <div className="stat-number">24</div>
-                        <div className="stat-label">Cities Explored</div>
-                    </div>
-                </div>
-            </div>
+const formatINR = (num) => `₹${Number(num || 0).toLocaleString('en-IN')}`;
+
+function Profile() {
+  const { user, role, isAdmin } = useAuth();
+  const [stats, setStats] = useState({ tripsBooked: 0, destinationsVisited: 0, totalSpent: 0 });
+
+  useEffect(() => {
+    apiRequest('/bookings/me')
+      .then((data) => {
+        if (data?.stats) setStats(data.stats);
+      })
+      .catch(() => {});
+  }, []);
+
+  const avatar =
+    user?.avatarUrl ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=1e40af&color=fff&size=200`;
+
+  return (
+    <div className="profile-page">
+      <div className="profile-card">
+        <div className="profile-picture">
+          <img src={avatar} alt={user?.name || 'Profile'} className="profile-img" />
         </div>
-    )
+
+        <span className={`role-pill role-pill-${role.toLowerCase()}`} style={{ marginBottom: 10 }}>
+          {role}
+        </span>
+
+        <h1 className="profile-name">{user?.name}</h1>
+        <p style={{ fontSize: 14, color: '#64748b', marginBottom: 10 }}>{user?.email}</p>
+
+        <p className="welcome-message">
+          {user?.bio || 'Exploring the world with GoExplore.'}
+        </p>
+
+        <div className="stats-container">
+          <div className="stat-box">
+            <div className="stat-number">{stats.tripsBooked}</div>
+            <div className="stat-label">Trips Booked</div>
+          </div>
+          <div className="stat-box">
+            <div className="stat-number">{stats.destinationsVisited}</div>
+            <div className="stat-label">Destinations</div>
+          </div>
+          <div className="stat-box">
+            <div className="stat-number" style={{ fontSize: '1.35rem' }}>
+              {formatINR(stats.totalSpent)}
+            </div>
+            <div className="stat-label">Total Booked</div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 26, flexWrap: 'wrap' }}>
+          <Link to="/my-bookings" className="btn-primary-ge">My Bookings</Link>
+          {isAdmin && (
+            <Link to="/admin" className="btn-accent-ge">Admin Dashboard</Link>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default Profile;

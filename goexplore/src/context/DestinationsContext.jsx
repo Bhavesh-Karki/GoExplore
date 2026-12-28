@@ -1,11 +1,11 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { apiRequest } from '../services/api';
 
-// DestinationsContext provides destination data across the app
-// useEffect simulates fetching destinations (e.g., from API/local JSON)
 const DestinationsContext = createContext({
   destinations: [],
   isLoading: false,
-  error: null
+  error: null,
+  refreshDestinations: async () => {},
 });
 
 export const DestinationsProvider = ({ children }) => {
@@ -13,43 +13,31 @@ export const DestinationsProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    // Simulate async fetch with a timeout
+  const refreshDestinations = useCallback(async () => {
     setIsLoading(true);
-    const timer = setTimeout(() => {
-      try {
-        // Static dataset related to the topic (travel destinations)
-        const data = [
-          { name: 'Bali, Indonesia', flag: '🇮🇩', popular: true },
-          { name: 'Tokyo, Japan', flag: '🇯🇵', popular: true },
-          { name: 'Santorini, Greece', flag: '🇬🇷', popular: true },
-          { name: 'Switzerland', flag: '🇨🇭', popular: false },
-          { name: 'Peru', flag: '🇵🇪', popular: false },
-          { name: 'Kenya', flag: '🇰🇪', popular: false },
-          { name: 'Thailand', flag: '🇹🇭', popular: false },
-          { name: 'Italy', flag: '🇮🇹', popular: false }
-        ];
-        setDestinations(data);
-        setIsLoading(false);
-      } catch (err) {
-        setError('Failed to load destinations');
-        setIsLoading(false);
-      }
-    }, 500);
-
-    return () => clearTimeout(timer);
+    setError(null);
+    try {
+      const data = await apiRequest('/destinations');
+      setDestinations(Array.isArray(data) ? data : []);
+    } catch {
+      setError('Failed to load destinations. Make sure the API server is running.');
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    refreshDestinations();
+  }, [refreshDestinations]);
+
   return (
-    <DestinationsContext.Provider value={{ destinations, isLoading, error }}>
+    <DestinationsContext.Provider value={{ destinations, isLoading, error, refreshDestinations }}>
       {children}
     </DestinationsContext.Provider>
   );
 };
 
-// Custom hook for easy consumption in components
+// eslint-disable-next-line react-refresh/only-export-components
 export const useDestinations = () => useContext(DestinationsContext);
 
 export default DestinationsContext;
-
-

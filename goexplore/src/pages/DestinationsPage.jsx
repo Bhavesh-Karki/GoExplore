@@ -1,8 +1,8 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useDestinations } from '../context/DestinationsContext';
 import '../styles/pages.css';
 
-// Enhanced destinations page with better styling and layout
 function DestinationsPage() {
   const { destinations, isLoading, error } = useDestinations();
 
@@ -23,7 +23,7 @@ function DestinationsPage() {
       <div className="destinations-page">
         <div className="destinations-wrapper">
           <div className="destinations-header">
-            <h2 style={{ color: 'red' }}>{error}</h2>
+            <h2>{error}</h2>
           </div>
         </div>
       </div>
@@ -34,29 +34,35 @@ function DestinationsPage() {
     <div className="destinations-page">
       <div className="destinations-wrapper">
         <div className="destinations-header">
+          <span className="destinations-eyebrow">Worldwide</span>
           <h2>Explore Amazing Destinations</h2>
           <p>Discover the world's most beautiful places and plan your next adventure</p>
         </div>
-        
+
         <div className="destinations-grid">
           {destinations.map((d, i) => (
             <div key={i} className={`destination-card ${d.popular ? 'popular' : ''}`}>
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px' }}>
+              <div className="destination-card-head">
                 <span className="destination-flag">{d.flag}</span>
                 <span className="destination-name">{d.name}</span>
               </div>
               <div className="destination-description">
-                {d.popular 
-                  ? 'A must-visit destination with incredible experiences and breathtaking views.' 
-                  : 'An amazing place waiting to be discovered with unique culture and attractions.'
-                }
+                {d.popular
+                  ? 'A must-visit destination with incredible experiences and breathtaking views.'
+                  : 'An amazing place waiting to be discovered with unique culture and attractions.'}
               </div>
             </div>
           ))}
         </div>
+
+        <div className="destinations-cta">
+          <Link to="/packages" className="btn-primary-ge destinations-cta-link">
+            Browse Travel Packages →
+          </Link>
+        </div>
       </div>
-      
-      <div className="destinations-footer" style={{ borderRadius: '2px'}}>
+
+      <footer className="destinations-footer">
         <div className="footer-content">
           <div className="footer-section">
             <h4>About GoExplore</h4>
@@ -65,30 +71,29 @@ function DestinationsPage() {
           <div className="footer-section">
             <h4>Quick Links</h4>
             <ul>
-              <li><a href="/">Home</a></li>
-              <li><a href="/destinations">Destinations</a></li>
-              <li><a href="/contact">Contact</a></li>
-              <li><a href="/profile">Profile</a></li>
+              <li><Link to="/">Home</Link></li>
+              <li><Link to="/packages">Packages</Link></li>
+              <li><Link to="/destinations">Destinations</Link></li>
+              <li><Link to="/contact">Contact</Link></li>
+              <li><Link to="/profile">Profile</Link></li>
             </ul>
           </div>
           <div className="footer-section">
             <h4>Follow Us</h4>
             <div className="social-links">
-              <a href="#" aria-label="Facebook"><i className="fab fa-facebook"></i></a>
-              <a href="#" aria-label="Twitter"><i className="fab fa-x-twitter"></i></a>
-              <a href="#" aria-label="Instagram"><i className="fab fa-instagram"></i></a>
-              <a href="#" aria-label="LinkedIn"><i className="fab fa-linkedin"></i></a>
+              <a href="#facebook" aria-label="Facebook" className="social-link"><i className="fab fa-facebook"></i></a>
+              <a href="#twitter" aria-label="Twitter" className="social-link"><i className="fab fa-x-twitter"></i></a>
+              <a href="#instagram" aria-label="Instagram" className="social-link"><i className="fab fa-instagram"></i></a>
+              <a href="#linkedin" aria-label="LinkedIn" className="social-link"><i className="fab fa-linkedin"></i></a>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <p>&copy; 2024 GoExplore. All rights reserved.</p>
+          <p>&copy; 2026 GoExplore. All rights reserved.</p>
         </div>
-      </div>
+      </footer>
     </div>
   );
 }
 
 export default DestinationsPage;
-
-
