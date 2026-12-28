@@ -1,0 +1,128 @@
+// GoExplore Prisma Schema
+// Uses SQLite by default for zero-config local development.
+// To switch to PostgreSQL, change `provider = "sqlite"` to `provider = "postgresql"`
+// and set DATABASE_URL in server/.env to your Postgres connection string.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Note: GUEST is intentionally an unauthenticated visitor state (no row in User table).
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum InquiryStatus {
+  OPEN
+  RESOLVED
+}
+
+model User {
+  id           String           @id @default(cuid())
+  name         String
+  email        String           @unique
+  passwordHash String
+  role         Role             @default(CLIENT)
+  avatarUrl    String?
+  bio          String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  bookings     Booking[]
+  packages     Package[]        @relation("CreatedPackages")
+  inquiries    ContactMessage[]
+  chatMessages ChatMessage[]
+}
+
+model Package {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  price       Int
+  duration    String
+  category    String
+  featured    Boolean   @default(false)
+  image       String
+  rating      Int       @default(5)
+  location    String
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdById String?
+  createdBy   User?     @relation("CreatedPackages", fields: [createdById], references: [id], onDelete: SetNull)
+  bookings    Booking[]
+
+  @@index([category])
+  @@index([featured])
+  @@index([isActive])
+}
+
+model Destination {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  flag      String
+  popular   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id         String        @id @default(cuid())
+  travelers  Int
+  unitPrice  Int
+  totalPrice Int
+  status     BookingStatus @default(CONFIRMED)
+  cardLast4  String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  packageId Int
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([packageId])
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    InquiryStatus @default(OPEN)
+  createdAt DateTime      @default(now())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String
+  sender    String   // "user" | "assistant"
+  content   String
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@index([userId])
+}

@@ -1,69 +1,148 @@
-// import React from 'react';
-// import '../styles/pages.css';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Traveling from '../Traveling';
+import { apiRequest } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { packageCategories, travelPackages as fallbackPackages } from '../data/packages';
+import '../TravelingPanel.css';
+import '../styles/pages.css';
 
-// // Class-based component demonstrating React lifecycle methods
-// class Packages extends React.Component {
-//   constructor(props) {
-//     super(props);
-//     // Component state holds packages list and loading flags
-//     this.state = {
-//       isLoading: false,
-//       error: null,
-//       packages: []
-//     };
-//   }
+function Packages() {
+  const { isGuest, isAdmin } = useAuth();
+  const [packages, setPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('featured');
 
-//   componentDidMount() {
-//     // Lifecycle: called after component mounts
-//     // Simulate fetching travel packages from API
-//     this.setState({ isLoading: true });
-//     this._timer = setTimeout(() => {
-//       try {
-//         const data = [
-//           { id: 1, name: 'Bali Paradise Getaway', price: '₹114,560' },
-//           { id: 2, name: 'Swiss Alps Adventure', price: '₹167,475' },
-//           { id: 3, name: 'Tokyo Urban Explorer', price: '₹141,018' }
-//         ];
-//         this.setState({ packages: data, isLoading: false });
-//       } catch (e) {
-//         this.setState({ error: 'Failed to load packages', isLoading: false });
-//       }
-//     }, 600);
-//   }
+  useEffect(() => {
+    let active = true;
+    apiRequest('/packages')
+      .then((data) => {
+        if (active) setPackages(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (active) setPackages(fallbackPackages);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-//   componentDidUpdate(prevProps, prevState) {
-//     // Lifecycle: runs after updates; here as an illustrative example
-//     if (prevState.packages.length !== this.state.packages.length) {
-//       // Example side-effect: could log analytics or update document title
-//       // Keeping it simple and relevant to topic
-//       // console.log('Packages updated');
-//     }
-//   }
+  const filteredPackages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
 
-//   componentWillUnmount() {
-//     // Cleanup any async timers/listeners
-//     if (this._timer) clearTimeout(this._timer);
-//   }
+    const filtered = packages.filter((pkg) => {
+      const matchesCategory = selectedCategory === 'All' || pkg.category === selectedCategory;
+      const matchesQuery =
+        !q ||
+        pkg.name.toLowerCase().includes(q) ||
+        pkg.location.toLowerCase().includes(q) ||
+        pkg.description.toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
+    });
 
-//   render() {
-//     const { isLoading, error, packages } = this.state;
-//     if (isLoading) return <div style={{ padding: 16 }}>Loading packages...</div>;
-//     if (error) return <div style={{ padding: 16, color: 'red' }}>{error}</div>;
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'price-asc') return a.price - b.price;
+      if (sortBy === 'price-desc') return b.price - a.price;
+      if (sortBy === 'rating') return b.rating - a.rating;
+      return Number(b.featured) - Number(a.featured);
+    });
+  }, [packages, selectedCategory, searchQuery, sortBy]);
 
-//     return (
-//       <div className="page packages-page">
-//         <h2>Packages</h2>
-//         <p>Handpicked travel packages ready to book</p>
-//         <ul>
-//           {packages.map(p => (
-//             <li key={p.id}>{p.name} — {p.price}</li>
-//           ))}
-//         </ul>
-//       </div>
-//     );
-//   }
-// }
+  const handleReset = () => {
+    setSelectedCategory('All');
+    setSearchQuery('');
+    setSortBy('featured');
+  };
 
-// export default Packages;
+  return (
+    <div className="packages-page-shell">
+      <div className="packages-hero">
+        <span className="panel-eyebrow">All Packages</span>
+        <h1>Find Your Next Adventure</h1>
+        <p>Browse all {packages.length} curated travel packages across the globe.</p>
+        {isGuest && (
+          <p style={{ marginTop: 10, fontSize: 14, color: '#1e40af' }}>
+            Viewing as <strong>Guest</strong> (read-only).{' '}
+            <Link to="/login" style={{ fontWeight: 700, textDecoration: 'underline' }}>
+              Sign in or register
+            </Link>{' '}
+            to book trips and use the AI chatbot.
+          </p>
+        )}
+        {isAdmin && (
+          <p style={{ marginTop: 10 }}>
+            <Link to="/admin" className="btn-primary-ge" style={{ display: 'inline-block', padding: '8px 16px' }}>
+              + Manage Trips in Admin Dashboard
+            </Link>
+          </p>
+        )}
+      </div>
 
+      <div className="packages-toolbar">
+        <div className="packages-search-group">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search destination, package, or experience..."
+            className="packages-search-input"
+            aria-label="Search travel packages"
+          />
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="packages-sort-select"
+            aria-label="Sort packages"
+          >
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
 
+        <div className="packages-filter-chips" role="group" aria-label="Filter by category">
+          {packageCategories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className={`filter-chip ${selectedCategory === category ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="packages-results-meta">
+        Showing <strong>{filteredPackages.length}</strong> of {packages.length} packages
+      </div>
+
+      {loading ? (
+        <div className="packages-empty"><h3>Loading packages...</h3></div>
+      ) : filteredPackages.length > 0 ? (
+        <div className="travelings-grid">
+          {filteredPackages.map((pkg) => (
+            <Traveling key={pkg.id} traveling={pkg} />
+          ))}
+        </div>
+      ) : (
+        <div className="packages-empty">
+          <h3>No matching packages found</h3>
+          <p>Try a different search term or clear your category filter.</p>
+          <button type="button" className="btn-primary-ge" onClick={handleReset}>
+            Reset Filters
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default Packages;

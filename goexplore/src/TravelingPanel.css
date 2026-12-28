@@ -1,124 +1,118 @@
 .traveling-panel {
-  padding: 60px 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-  min-height: 100vh;
+  padding: 64px 20px 80px;
+  background: var(--surface-bg, #f4f7fb);
 }
 
 .panel-header {
   text-align: center;
-  margin-bottom: 50px;
-  max-width: 800px;
+  margin-bottom: 44px;
+  max-width: 720px;
   margin-left: auto;
   margin-right: auto;
 }
 
+.panel-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brand-primary, #1e40af);
+  background: var(--brand-primary-soft, #eff6ff);
+  border: 1px solid #dbeafe;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
 .panel-header h2 {
-  font-size: 42px;
+  font-size: 36px;
   font-weight: 800;
-  color: #2d3748;
-  margin-bottom: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-primary, #0f172a);
+  margin-bottom: 12px;
+  letter-spacing: -0.025em;
 }
 
 .panel-header p {
-  font-size: 18px;
-  color: #4a5568;
+  font-size: 16.5px;
+  color: var(--text-secondary, #475569);
   line-height: 1.6;
   margin: 0;
 }
 
 .travelings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 30px;
-  max-width: 1400px;
-  margin: 0 auto 50px auto;
-  padding: 0 20px;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 26px;
+  max-width: 1320px;
+  margin: 0 auto 44px auto;
+  padding: 0 12px;
 }
 
 .panel-footer {
   text-align: center;
-  margin-top: 40px;
+  margin-top: 12px;
 }
 
 .view-all-button {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  padding: 16px 32px;
-  border-radius: 30px;
-  font-weight: 700;
-  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--brand-primary, #1e40af);
+  color: #ffffff;
+  border: 1px solid var(--brand-primary, #1e40af);
+  padding: 13px 26px;
+  border-radius: var(--radius-btn, 10px);
+  font-weight: 600;
+  font-size: 15px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 14px rgba(30, 64, 175, 0.22);
 }
 
 .view-all-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+  background: var(--brand-primary-hover, #1d4ed8);
+  border-color: var(--brand-primary-hover, #1d4ed8);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(30, 64, 175, 0.28);
 }
 
 .view-all-button:active {
-  transform: translateY(-1px);
+  transform: translateY(0);
+}
+
+.view-all-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.view-all-button:hover .view-all-arrow {
+  transform: translateX(4px);
 }
 
 /* Responsive design */
-@media (max-width: 1200px) {
-  .travelings-grid {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 25px;
-  }
-}
-
 @media (max-width: 768px) {
   .traveling-panel {
-    padding: 40px 15px;
+    padding: 44px 14px 60px;
   }
-  
-  .panel-header {
-    margin-bottom: 40px;
-  }
-  
-  .panel-header h2 {
-    font-size: 32px;
-  }
-  
-  .panel-header p {
-    font-size: 16px;
-  }
-  
-  .travelings-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 0 10px;
-  }
-  
-  .view-all-button {
-    padding: 14px 28px;
-    font-size: 15px;
-  }
-}
 
-@media (max-width: 480px) {
-  .traveling-panel {
-    padding: 30px 10px;
-  }
-  
   .panel-header h2 {
     font-size: 28px;
   }
-  
+
   .panel-header p {
     font-size: 15px;
   }
-  
+
   .travelings-grid {
-    padding: 0 5px;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 0 4px;
+  }
+
+  .view-all-button {
+    width: 100%;
+    max-width: 300px;
+    justify-content: center;
   }
 }
